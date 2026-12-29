@@ -3,12 +3,16 @@ import {
 	DependencyType,
 	RawProjectGraphDependency,
 } from "@nx/devkit";
+import * as fs from "fs";
+import * as os from "os";
+import * as path from "path";
 
 import {
 	CargoDependency,
 	CargoMetadata,
 	CargoPackage,
 	CargoProject,
+	createDependencies,
 	isWorkspaceMetadata,
 	translateDependenciesForNx,
 } from "./index";
@@ -182,4 +186,113 @@ test("translateDependenciesForNx", () => {
 		},
 	];
 	expect(result).toStrictEqual(expectedResult);
+});
+
+// These run the real `cargo metadata` against a workspace on disk. The crates only have path
+// dependencies, so nothing is downloaded.
+describe("createDependencies()", () => {
+	const originalCwd = process.cwd();
+	const originalEnv = process.env;
+	let workspaceRoot: string;
+
+	beforeEach(() => {
+		workspaceRoot = fs.realpathSync(
+			fs.mkdtempSync(path.join(os.tmpdir(), "nx-cargo-graph-"))
+		);
+		process.chdir(workspaceRoot);
+		// these make createDependencies() return early, so ignore them if they're set in the shell or CI
+		process.env = { ...originalEnv };
+		delete process.env["NX_SKIP_GRAPH"];
+		delete process.env["NX_SKIP_RUST_GRAPH"];
+	});
+
+	afterEach(() => {
+		process.chdir(originalCwd);
+		process.env = originalEnv;
+		fs.rmSync(workspaceRoot, { recursive: true, force: true });
+	});
+
+	function writeFile(file: string, content: string) {
+		const fullPath = path.join(workspaceRoot, file);
+		fs.mkdirSync(path.dirname(fullPath), { recursive: true });
+		fs.writeFileSync(fullPath, content);
+	}
+
+	function writeCargoWorkspace(dir: string, members: string[]) {
+		writeFile(
+			path.join(dir, "Cargo.toml"),
+			`[workspace]\nresolver = "2"\nmembers = ${JSON.stringify(members)}\n`
+		);
+	}
+
+	/** Writes a crate that is also an NX project */
+	function writeCrate(dir: string, dependencies: string[] = []) {
+		const name = path.basename(dir);
+		const deps = dependencies.map(dep => `${dep} = { path = "../${dep}" }`);
+		writeFile(
+			path.join(dir, "Cargo.toml"),
+			[
+				"[package]",
+				`name = "${name}"`,
+				'version = "0.1.0"',
+				'edition = "2021"',
+				"",
+				"[dependencies]",
+				...deps,
+				"",
+			].join("\n")
+		);
+		writeFile(path.join(dir, "src/lib.rs"), "");
+		writeFile(path.join(dir, "project.json"), JSON.stringify({ name }));
+	}
+
+	/** Returns the graph as a sorted list of "source -> target" */
+	async function getEdges(projectDirs: string[]): Promise<string[]> {
+		const result = await createDependencies(undefined, {
+			externalNodes: {},
+			projects: Object.fromEntries(
+				projectDirs.map(dir => [path.basename(dir), { root: dir }])
+			),
+			nxJsonConfiguration: {},
+			fileMap: { nonProjectFiles: [], projectFileMap: {} },
+			filesToProcess: { nonProjectFiles: [], projectFileMap: {} },
+			workspaceRoot,
+		});
+		return result.map(dep => `${dep.source} -> ${dep.target}`).sort();
+	}
+
+	test("members keep their own dependencies when the workspace root is not an NX project", async () => {
+		writeCargoWorkspace(".", ["crates/*"]);
+		// Sorts first, so it's the crate that would be mistaken for the workspace. It has no dependencies
+		// of its own, which means any false edge shows up.
+		writeCrate("crates/accounts");
+		writeCrate("crates/api", ["ledger", "rpc"]);
+		writeCrate("crates/ledger");
+		writeCrate("crates/rpc");
+
+		const edges = await getEdges([
+			"crates/accounts",
+			"crates/api",
+			"crates/ledger",
+			"crates/rpc",
+		]);
+		expect(edges).toStrictEqual(["api -> ledger", "api -> rpc"]);
+	});
+
+	test("a single member does not depend on itself when the workspace root is not an NX project", async () => {
+		writeCargoWorkspace(".", ["crates/*"]);
+		writeCrate("crates/ledger");
+
+		expect(await getEdges(["crates/ledger"])).toStrictEqual([]);
+	});
+
+	test("the workspace depends on its members when it is an NX project", async () => {
+		writeCargoWorkspace("rust", ["crates/*"]);
+		writeFile("rust/project.json", JSON.stringify({ name: "rust" }));
+		writeCrate("rust/crates/api", ["ledger"]);
+		writeCrate("rust/crates/ledger");
+
+		const edges = await getEdges(["rust", "rust/crates/api", "rust/crates/ledger"]);
+		expect(edges).toStrictEqual(["api -> ledger", "rust -> api", "rust -> ledger"]);
+	});
 });
