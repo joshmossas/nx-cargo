@@ -12,7 +12,7 @@ This plugin doesn't include any generators or executors.
 
 ```json
 {
-	"plugins": ["@joshmossas/nx-cargo"]
+  "plugins": ["@joshmossas/nx-cargo"]
 }
 ```
 
@@ -20,12 +20,12 @@ This plugin doesn't include any generators or executors.
 
 ```json
 {
-	"plugins": [
-		{
-			"plugin": "@joshmossas/nx-cargo",
-			"options": { "ignoreCargoErrors": true }
-		}
-	]
+  "plugins": [
+    {
+      "plugin": "@joshmossas/nx-cargo",
+      "options": { "ignoreCargoErrors": true }
+    }
+  ]
 }
 ```
 
