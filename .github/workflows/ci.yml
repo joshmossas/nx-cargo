@@ -24,9 +24,8 @@ jobs:
                 node-version: ["22.12", "26"]
         steps:
             - uses: actions/checkout@v7
+            # uses the pnpm version from "packageManager" in package.json
             - uses: pnpm/action-setup@v6
-              with:
-                  version: 12
             - uses: actions/setup-node@v7
               with:
                   node-version: ${{ matrix.node-version }}
@@ -42,3 +41,6 @@ jobs:
             # the graph tests run "cargo metadata", ubuntu-latest comes with cargo installed
             - run: pnpm test
               if: ${{ !cancelled() }}
+            # tsdown needs a newer version of Node than the package itself
+            - run: pnpm build
+              if: ${{ !cancelled() && matrix.node-version == '26' }}
