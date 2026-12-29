@@ -192,6 +192,7 @@ test("translateDependenciesForNx", () => {
 // dependencies, so nothing is downloaded.
 describe("createDependencies()", () => {
 	const originalCwd = process.cwd();
+	const originalEnv = process.env;
 	let workspaceRoot: string;
 
 	beforeEach(() => {
@@ -199,10 +200,15 @@ describe("createDependencies()", () => {
 			fs.mkdtempSync(path.join(os.tmpdir(), "nx-cargo-graph-"))
 		);
 		process.chdir(workspaceRoot);
+		// these make createDependencies() return early, so ignore them if they're set in the shell or CI
+		process.env = { ...originalEnv };
+		delete process.env["NX_SKIP_GRAPH"];
+		delete process.env["NX_SKIP_RUST_GRAPH"];
 	});
 
 	afterEach(() => {
 		process.chdir(originalCwd);
+		process.env = originalEnv;
 		fs.rmSync(workspaceRoot, { recursive: true, force: true });
 	});
 
@@ -257,11 +263,19 @@ describe("createDependencies()", () => {
 
 	test("members keep their own dependencies when the workspace root is not an NX project", async () => {
 		writeCargoWorkspace(".", ["crates/*"]);
+		// Sorts first, so it's the crate that would be mistaken for the workspace. It has no dependencies
+		// of its own, which means any false edge shows up.
+		writeCrate("crates/accounts");
 		writeCrate("crates/api", ["ledger", "rpc"]);
 		writeCrate("crates/ledger");
 		writeCrate("crates/rpc");
 
-		const edges = await getEdges(["crates/api", "crates/ledger", "crates/rpc"]);
+		const edges = await getEdges([
+			"crates/accounts",
+			"crates/api",
+			"crates/ledger",
+			"crates/rpc",
+		]);
 		expect(edges).toStrictEqual(["api -> ledger", "api -> rpc"]);
 	});
 

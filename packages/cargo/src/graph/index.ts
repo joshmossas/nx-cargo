@@ -162,26 +162,6 @@ export async function createDependencies(
 		}
 		seenDirs.add(dirname);
 		if (isWorkspaceMetadata(meta)) {
-			// create a "project" just in case the workspace itself is a project
-			const workspaceProject: CargoProject = {
-				projectDir: dirname,
-				manifestPath: path.resolve(dirname, "Cargo.toml"),
-				dependencyProjectDirs: [],
-			};
-			// workspace projects depend on all their members
-			// I've chosen NOT to make "workspace" projects dependent on the actual local packages listed in
-			// dependencies in the Cargo.toml. Instead they will only be dependent on their members.
-			//
-			// This is because the individual members will already be depending on those dependencies if imported
-			// So adding those to the workspace dependency array would be redundant and it muddies up the dependency graph
-			for (const member of meta.workspace_members) {
-				const [projectDir, _] = dirsFromCargoPkgId(member);
-				if (!projectDir) continue;
-				if (workspaceProject.dependencyProjectDirs.includes(projectDir)) {
-					continue;
-				}
-				workspaceProject.dependencyProjectDirs.push(projectDir);
-			}
 			// for workspaces "packages" includes all the workspace members
 			for (const pkg of meta.packages) {
 				const [projectDir, manifestPath] = dirsFromCargoPkgId(pkg.id);
@@ -204,6 +184,26 @@ export async function createDependencies(
 			// workspace root isn't an NX project we get here from a member, which must keep the
 			// dependencies collected above instead of being replaced by the workspace "project".
 			if (isSameDir(dirname, meta.workspace_root)) {
+				// create a "project" just in case the workspace itself is a project
+				const workspaceProject: CargoProject = {
+					projectDir: dirname,
+					manifestPath: path.resolve(dirname, "Cargo.toml"),
+					dependencyProjectDirs: [],
+				};
+				// workspace projects depend on all their members
+				// I've chosen NOT to make "workspace" projects dependent on the actual local packages listed in
+				// dependencies in the Cargo.toml. Instead they will only be dependent on their members.
+				//
+				// This is because the individual members will already be depending on those dependencies if imported
+				// So adding those to the workspace dependency array would be redundant and it muddies up the dependency graph
+				for (const member of meta.workspace_members) {
+					const [projectDir, _] = dirsFromCargoPkgId(member);
+					if (!projectDir) continue;
+					if (workspaceProject.dependencyProjectDirs.includes(projectDir)) {
+						continue;
+					}
+					workspaceProject.dependencyProjectDirs.push(projectDir);
+				}
 				projectPackages.set(dirname, workspaceProject);
 			}
 			continue;
