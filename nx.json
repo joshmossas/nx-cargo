@@ -9,9 +9,7 @@
 			"default",
 			"!{projectRoot}/.eslintrc.json",
 			"!{projectRoot}/**/?(*.)+(spec|test).[jt]s?(x)?(.snap)",
-			"!{projectRoot}/tsconfig.spec.json",
-			"!{projectRoot}/jest.config.[jt]s",
-			"!{projectRoot}/src/test-setup.[jt]s"
+			"!{projectRoot}/tsconfig.spec.json"
 		]
 	},
 	"parallel": 1,
@@ -21,28 +19,18 @@
 			"inputs": ["production", "^production"],
 			"cache": true
 		},
-		"@nx/jest:jest": {
-			"cache": true,
-			"inputs": ["default", "^production", "{workspaceRoot}/jest.preset.js"],
-			"options": {
-				"passWithNoTests": true
-			},
-			"configurations": {
-				"ci": {
-					"ci": true,
-					"codeCoverage": true
-				}
-			}
-		},
 		"@nx/eslint:lint": {
 			"inputs": ["default", "{workspaceRoot}/.eslintrc.json"],
 			"cache": true
+		},
+		"test": {
+			"cache": true,
+			"inputs": ["default", "^production"]
 		}
 	},
 	"useDaemonProcess": false,
 	"useInferencePlugins": false,
 	"workspaceLayout": {
-		"appsDir": "e2e",
 		"libsDir": "packages"
 	}
 }

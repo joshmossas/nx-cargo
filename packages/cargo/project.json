@@ -10,43 +10,16 @@
 			"outputs": ["{options.outputFile}"]
 		},
 		"test": {
-			"executor": "@nx/jest:jest",
-			"outputs": ["{workspaceRoot}/coverage/packages/cargo"],
+			"executor": "nx:run-script",
 			"options": {
-				"jestConfig": "packages/cargo/jest.config.ts"
+				"script": "test"
 			}
 		},
 		"build": {
-			"executor": "@nx/js:tsc",
-			"outputs": ["{options.outputPath}"],
+			"executor": "nx:run-script",
+			"outputs": ["{projectRoot}/dist"],
 			"options": {
-				"outputPath": "dist/packages/cargo",
-				"tsConfig": "packages/cargo/tsconfig.lib.json",
-				"packageJson": "packages/cargo/package.json",
-				"main": "packages/cargo/src/index.ts",
-				"assets": [
-					"packages/cargo/*.md",
-					{
-						"input": "./packages/cargo/src",
-						"glob": "**/!(*.ts)",
-						"output": "./src"
-					},
-					{
-						"input": "./packages/cargo/src",
-						"glob": "**/*.d.ts",
-						"output": "./src"
-					},
-					{
-						"input": "./packages/cargo",
-						"glob": "generators.json",
-						"output": "."
-					},
-					{
-						"input": "./packages/cargo",
-						"glob": "executors.json",
-						"output": "."
-					}
-				]
+				"script": "build"
 			}
 		}
 	}

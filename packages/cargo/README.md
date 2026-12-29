@@ -1,39 +1,36 @@
-# @nxrs/cargo
+# @joshmossas/nx-cargo
 
-[![npm version](https://badge.fury.io/js/%40nxrs%2Fcargo.svg)](https://badge.fury.io/js/%40nxrs%2Fcargo)
+An [Nx](https://nx.dev) plugin that adds the dependencies between your Rust projects to the Nx project graph.
 
-This is a WIP plugin for `@nrwl/nx` adding support for Rust applications and libraries.
+It runs `cargo metadata` for each `Cargo.toml` that sits next to a `project.json`, and turns local (path) dependencies into Nx project dependencies. If the root of a Cargo workspace is an Nx project, it depends on all of the workspace's members.
 
-## Generators
+This plugin doesn't include any generators or executors.
 
-```sh
-# @nxrs/cargo:bin also works
-> nx generate @nxrs/cargo:app my-rust-app
+## Usage
+
+`cargo` needs to be on your `PATH`. Install the package, then add it to `nx.json`:
+
+```json
+{
+	"plugins": ["@joshmossas/nx-cargo"]
+}
 ```
 
-```sh
-> nx generate @nxrs/cargo:lib my-rust-lib
+## Options
+
+```json
+{
+	"plugins": [
+		{
+			"plugin": "@joshmossas/nx-cargo",
+			"options": { "ignoreCargoErrors": true }
+		}
+	]
+}
 ```
 
-## Executors
+- `ignoreCargoErrors`: log a warning and skip the project when `cargo metadata` fails, instead of throwing.
 
-```sh
-# Build a library or binary
-> nx build my-rust-app
+## Environment variables
 
-# Run unit tests in a library
-> nx test my-rust-lib
-
-# Check a Rust project with `clippy`
-> nx lint my-rust-app
-# Don't fail on warnings:
-> nx lint my-rust-app --fail-on-warnings false
-```
-
-### Options
-
-The executors accept most of the same CLI args as the corresponding `cargo` commands. When in doubt, run with the `--help` flag to see all options with descriptions:
-
-```sh
-> nx build my-rust-app --help
-```
+- `NX_SKIP_GRAPH` / `NX_SKIP_RUST_GRAPH`: set to `true` or `1` to skip building the Rust graph. `NX_SKIP_GRAPH` takes priority if both are set.
