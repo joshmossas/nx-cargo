@@ -170,11 +170,7 @@ export async function createDependencies(
                 if (!projectDir) continue;
                 seenDirs.add(projectDir);
                 // collect the dependencies of the member
-                const dependencyDirs: string[] = [];
-                for (const dep of pkg.dependencies) {
-                    if (typeof dep.path !== "string") continue;
-                    dependencyDirs.push(path.resolve(dep.path));
-                }
+                const dependencyDirs = getLocalDependencyDirs(pkg);
                 // add the workspace member to the project map
                 projectPackages.set(projectDir, {
                     projectDir: projectDir,
@@ -214,13 +210,12 @@ export async function createDependencies(
             }
             continue;
         }
-        const dependencyDirs: string[] = [];
-        // for non-workspaces "packages" includes all the dependencies of that crate
-        for (const pkg of meta.packages) {
-            const [projectDir, _] = dirsFromCargoPkgId(pkg.id);
-            if (!projectDir) continue;
-            dependencyDirs.push(projectDir);
-        }
+        // for non-workspaces "packages" also includes the crate itself and its indirect dependencies, so
+        // only use the dependencies listed by the crate
+        const crate = meta.packages.find(
+            (pkg) => pkg.id === meta.workspace_members[0],
+        );
+        const dependencyDirs = crate ? getLocalDependencyDirs(crate) : [];
         projectPackages.set(dirname, {
             projectDir: dirname,
             manifestPath: path.resolve(dirname, "Cargo.toml"),
@@ -234,6 +229,16 @@ export function isWorkspaceMetadata(input: CargoMetadata) {
     if (input.workspace_members.length > 1) return true;
     const [projectRoot, _] = dirsFromCargoPkgId(input.workspace_members[0]!);
     return projectRoot !== input.workspace_root;
+}
+
+/** Returns the directories of the path dependencies listed in a crate's Cargo.toml */
+function getLocalDependencyDirs(pkg: CargoPackage): string[] {
+    const result: string[] = [];
+    for (const dep of pkg.dependencies) {
+        if (typeof dep.path !== "string") continue;
+        result.push(path.resolve(dep.path));
+    }
+    return result;
 }
 
 function isSameDir(left: string, right: string): boolean {

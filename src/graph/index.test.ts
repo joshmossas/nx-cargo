@@ -307,4 +307,23 @@ describe("createDependencies()", () => {
             "rust -> ledger",
         ]);
     });
+
+    test("a standalone crate does not depend on itself", async () => {
+        writeCrate("crates/ledger");
+
+        expect(await getEdges(["crates/ledger"])).toStrictEqual([]);
+    });
+
+    test("standalone crates only depend on their direct dependencies", async () => {
+        writeCrate("crates/api", ["ledger"]);
+        writeCrate("crates/ledger", ["models"]);
+        writeCrate("crates/models");
+
+        const edges = await getEdges([
+            "crates/api",
+            "crates/ledger",
+            "crates/models",
+        ]);
+        expect(edges).toStrictEqual(["api -> ledger", "ledger -> models"]);
+    });
 });
