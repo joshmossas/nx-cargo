@@ -1,0 +1,46 @@
+name: CI
+
+on:
+    pull_request:
+        # ready_for_review isn't a default type, so it's needed to run CI when a draft is marked as ready
+        types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+    contents: read
+
+concurrency:
+    group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+    cancel-in-progress: true
+
+jobs:
+    check:
+        if: ${{ !github.event.pull_request.draft }}
+        runs-on: ubuntu-latest
+        timeout-minutes: 10
+        strategy:
+            fail-fast: false
+            matrix:
+                # the oldest version we support and the current LTS
+                node-version: ["22.12", "26"]
+        steps:
+            - uses: actions/checkout@v7
+            # uses the pnpm version from "packageManager" in package.json
+            - uses: pnpm/action-setup@v6
+            - uses: actions/setup-node@v7
+              with:
+                  node-version: ${{ matrix.node-version }}
+                  cache: pnpm
+            - run: pnpm install --frozen-lockfile
+            # run every check even if an earlier one fails, so all the problems show up at once
+            - run: pnpm lint
+              if: ${{ !cancelled() }}
+            - run: pnpm format:check
+              if: ${{ !cancelled() }}
+            - run: pnpm typecheck
+              if: ${{ !cancelled() }}
+            # the graph tests run "cargo metadata", ubuntu-latest comes with cargo installed
+            - run: pnpm test
+              if: ${{ !cancelled() }}
+            # tsdown needs a newer version of Node than the package itself
+            - run: pnpm build
+              if: ${{ !cancelled() && matrix.node-version == '26' }}

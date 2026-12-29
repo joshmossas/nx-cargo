@@ -1,6 +1,7 @@
 {
-	"singleQuote": false,
-	"useTabs": true,
-	"printWidth": 85,
-	"arrowParens": "avoid"
+    "singleQuote": false,
+    "useTabs": false,
+    "trailingComma": "all",
+    "tabWidth": 4,
+    "endOfLine": "lf"
 }

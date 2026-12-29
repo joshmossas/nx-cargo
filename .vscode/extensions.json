@@ -1,8 +1,7 @@
 {
-	"recommendations": [
-		"nrwl.angular-console",
-		"esbenp.prettier-vscode",
-		"dbaeumer.vscode-eslint",
-		"firsttris.vscode-jest-runner"
-	]
+    "recommendations": [
+        "esbenp.prettier-vscode",
+        "oxc.oxc-vscode",
+        "vitest.explorer"
+    ]
 }
