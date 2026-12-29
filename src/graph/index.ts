@@ -145,7 +145,7 @@ export async function createDependencies(
 		let isProjectDir: boolean;
 		try {
 			isProjectDir = fs.existsSync(path.resolve(dirname, "project.json"));
-		} catch (_) {
+		} catch {
 			isProjectDir = false;
 		}
 		if (!isProjectDir) continue;
@@ -238,7 +238,7 @@ function getCargoMetadata(cwd: string): CargoMetadata {
 	let availableMemory: number | undefined;
 	try {
 		availableMemory = os.freemem();
-	} catch (err) {
+	} catch {
 		// do nothing
 	}
 	let metadata = cp.execSync("cargo metadata --format-version=1", {
