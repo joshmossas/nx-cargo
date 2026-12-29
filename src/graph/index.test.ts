@@ -189,8 +189,9 @@ test("translateDependenciesForNx", () => {
 });
 
 // These run the real `cargo metadata` against a workspace on disk. The crates only have path
-// dependencies, so nothing is downloaded.
-describe("createDependencies()", () => {
+// dependencies, so nothing is downloaded. The first time cargo runs on a CI machine can take several
+// seconds, hence the timeout.
+describe("createDependencies()", { timeout: 30_000 }, () => {
     const originalCwd = process.cwd();
     const originalEnv = process.env;
     let workspaceRoot: string;
