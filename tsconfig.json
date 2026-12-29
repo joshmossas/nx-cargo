@@ -1,15 +1,15 @@
 {
-  "compilerOptions": {
-    "target": "es2015",
-    "module": "es2022",
-    "moduleResolution": "bundler",
-    "lib": ["es2017", "dom"],
-    "types": ["node", "vitest/globals"],
-    "noEmit": true,
-    "skipLibCheck": true,
-    "strictNullChecks": true,
-    "noImplicitAny": true,
-    "noPropertyAccessFromIndexSignature": true
-  },
-  "include": ["src", "build.config.ts"]
+    "compilerOptions": {
+        "target": "es2015",
+        "module": "es2022",
+        "moduleResolution": "bundler",
+        "lib": ["es2017", "dom"],
+        "types": ["node", "vitest/globals"],
+        "noEmit": true,
+        "skipLibCheck": true,
+        "strictNullChecks": true,
+        "noImplicitAny": true,
+        "noPropertyAccessFromIndexSignature": true
+    },
+    "include": ["src", "build.config.ts"]
 }

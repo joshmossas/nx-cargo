@@ -12,7 +12,7 @@ This plugin doesn't include any generators or executors.
 
 ```json
 {
-  "plugins": ["@joshmossas/nx-cargo"]
+    "plugins": ["@joshmossas/nx-cargo"]
 }
 ```
 
@@ -20,17 +20,17 @@ This plugin doesn't include any generators or executors.
 
 ```json
 {
-  "plugins": [
-    {
-      "plugin": "@joshmossas/nx-cargo",
-      "options": { "ignoreCargoErrors": true }
-    }
-  ]
+    "plugins": [
+        {
+            "plugin": "@joshmossas/nx-cargo",
+            "options": { "ignoreCargoErrors": true }
+        }
+    ]
 }
 ```
 
-- `ignoreCargoErrors`: log a warning and skip the project when `cargo metadata` fails, instead of throwing.
+-   `ignoreCargoErrors`: log a warning and skip the project when `cargo metadata` fails, instead of throwing.
 
 ## Environment variables
 
-- `NX_SKIP_GRAPH` / `NX_SKIP_RUST_GRAPH`: set to `true` or `1` to skip building the Rust graph. `NX_SKIP_GRAPH` takes priority if both are set.
+-   `NX_SKIP_GRAPH` / `NX_SKIP_RUST_GRAPH`: set to `true` or `1` to skip building the Rust graph. `NX_SKIP_GRAPH` takes priority if both are set.
