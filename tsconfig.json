@@ -11,5 +11,5 @@
         "noImplicitAny": true,
         "noPropertyAccessFromIndexSignature": true
     },
-    "include": ["src", "build.config.ts"]
+    "include": ["src"]
 }

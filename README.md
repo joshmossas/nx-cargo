@@ -6,13 +6,13 @@ Nx doesn't know how your crates depend on each other. This plugin reads that fro
 
 It supports:
 
--   Cargo workspaces
--   Multiple Cargo workspaces in the same repo, including dependencies between them
--   Standalone crates that aren't part of a workspace
+- Cargo workspaces
+- Multiple Cargo workspaces in the same repo, including dependencies between them
+- Standalone crates that aren't part of a workspace
 
 ## Usage
 
-You need `cargo` on your `PATH`.
+You need Node.js 22.12 or newer, and `cargo` on your `PATH`.
 
 1. Install the package:
 
