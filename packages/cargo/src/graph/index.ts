@@ -134,7 +134,10 @@ export async function createDependencies(
 		// part of a workspace meaning we can skip reading them
 		const leftDepth = left.split(path.sep).length;
 		const rightDepth = right.split(path.sep).length;
-		return leftDepth <= rightDepth ? -1 : 1;
+		if (leftDepth !== rightDepth) return leftDepth - rightDepth;
+		// globby doesn't guarantee an order, so break ties by path to keep the order the same every run
+		if (left === right) return 0;
+		return left < right ? -1 : 1;
 	});
 
 	for (const cargoToml of cargoTomls) {
@@ -197,7 +200,12 @@ export async function createDependencies(
 					dependencyProjectDirs: dependencyDirs,
 				});
 			}
-			projectPackages.set(dirname, workspaceProject);
+			// "cargo metadata" returns the whole workspace even when it's run from a member. So if the
+			// workspace root isn't an NX project we get here from a member, which must keep the
+			// dependencies collected above instead of being replaced by the workspace "project".
+			if (isSameDir(dirname, meta.workspace_root)) {
+				projectPackages.set(dirname, workspaceProject);
+			}
 			continue;
 		}
 		const dependencyDirs: string[] = [];
@@ -220,6 +228,10 @@ export function isWorkspaceMetadata(input: CargoMetadata) {
 	if (input.workspace_members.length > 1) return true;
 	const [projectRoot, _] = dirsFromCargoPkgId(input.workspace_members[0]!);
 	return projectRoot !== input.workspace_root;
+}
+
+function isSameDir(left: string, right: string): boolean {
+	return fs.realpathSync(left) === fs.realpathSync(right);
 }
 
 function getCargoMetadata(cwd: string): CargoMetadata {
