@@ -157,7 +157,7 @@ export async function createDependencies(
             meta = getCargoMetadata(dirname);
         } catch (err) {
             if (options?.ignoreCargoErrors) {
-                console.warn(`[nx-cargo] Error reading cargo toml. ${err}`);
+                console.warn(`[nx-rust] Error reading cargo toml. ${err}`);
                 continue;
             }
             throw err;

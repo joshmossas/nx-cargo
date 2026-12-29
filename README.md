@@ -1,4 +1,4 @@
-# @joshmossas/nx-cargo
+# nx-rust
 
 An [Nx](https://nx.dev) plugin that adds the dependencies between your Rust projects to the Nx project graph.
 
@@ -12,7 +12,7 @@ This plugin doesn't include any generators or executors.
 
 ```json
 {
-    "plugins": ["@joshmossas/nx-cargo"]
+    "plugins": ["nx-rust"]
 }
 ```
 
@@ -22,7 +22,7 @@ This plugin doesn't include any generators or executors.
 {
     "plugins": [
         {
-            "plugin": "@joshmossas/nx-cargo",
+            "plugin": "nx-rust",
             "options": { "ignoreCargoErrors": true }
         }
     ]

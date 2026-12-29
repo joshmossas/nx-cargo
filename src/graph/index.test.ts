@@ -197,7 +197,7 @@ describe("createDependencies()", () => {
 
     beforeEach(() => {
         workspaceRoot = fs.realpathSync(
-            fs.mkdtempSync(path.join(os.tmpdir(), "nx-cargo-graph-")),
+            fs.mkdtempSync(path.join(os.tmpdir(), "nx-rust-graph-")),
         );
         process.chdir(workspaceRoot);
         // these make createDependencies() return early, so ignore them if they're set in the shell or CI
